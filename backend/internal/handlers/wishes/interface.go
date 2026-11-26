@@ -13,3 +13,5 @@ type wishService interface {
 	Book(ctx context.Context, wishID, actorID core_domain.ID, shareToken *core_domain.ID, selection core_domain.BookingSelection) error
 	CancelBooking(ctx context.Context, wishID, actorID core_domain.ID, shareToken *core_domain.ID, selection core_domain.BookingSelection) error
 }
+
+type bookingAction func(context.Context, core_domain.ID, core_domain.ID, *core_domain.ID, core_domain.BookingSelection) error

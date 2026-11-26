@@ -19,12 +19,19 @@ import (
 	"Wishlist/internal/handlers/auth"
 	"Wishlist/internal/handlers/friendships"
 	"Wishlist/internal/handlers/users"
+	"Wishlist/internal/handlers/wishes"
+	"Wishlist/internal/handlers/wishlists"
 	"Wishlist/internal/repository/postgres"
 	"Wishlist/internal/repository/postgres/friendships"
 	"Wishlist/internal/repository/postgres/users"
+	"Wishlist/internal/repository/postgres/wishes"
+	"Wishlist/internal/repository/postgres/wishitems"
+	"Wishlist/internal/repository/postgres/wishlists"
 	"Wishlist/internal/service/auth"
 	"Wishlist/internal/service/friendships"
 	"Wishlist/internal/service/users"
+	"Wishlist/internal/service/wishes"
+	"Wishlist/internal/service/wishlists"
 
 	"github.com/go-playground/validator/v10"
 	"go.uber.org/zap"
@@ -79,19 +86,26 @@ func run(ctx context.Context) error {
 	passwordHasher := core_auth.PasswordHasher{}
 	usersRepository := repository_users.NewRepository(txManager, passwordHasher)
 	friendshipsRepository := repository_friendships.NewRepository(txManager)
+	wishlistsRepository := repository_wishlists.NewRepository(txManager)
 
 	authService := service_auth.NewService(usersRepository, passwordHasher, tokenProvider)
 	usersService := service_users.NewService(usersRepository)
 	friendshipsService := service_friendships.NewService(friendshipsRepository)
+	wishRepo := repository_wishes.NewRepository(txManager)
+	itemRepo := repository_wishitems.NewRepository(txManager)
+	wishService := service_wishes.NewService(wishRepo, itemRepo, txManager)
+	wishlistsService := service_wishlists.NewService(wishlistsRepository, wishRepo, txManager)
 	requestValidator := validator.New()
 	authMiddleware := core_middleware.Auth(tokenProvider, usersService)
 
 	authHandler := handlers_auth.NewHandler(authService, requestValidator)
 	usersHandler := handlers_users.NewHandler(usersService, authMiddleware)
 	friendshipsHandler := handlers_friendships.NewHandler(friendshipsService, requestValidator, authMiddleware)
+	wishHandler := handlers_wishes.NewHandler(wishService, requestValidator, authMiddleware)
+	wishlistsHandler := handlers_wishlists.NewHandler(wishlistsService, requestValidator, authMiddleware)
 
 	routerV1 := core_server.NewAPIVersionRouter(core_server.Version1)
-	routerV1.ChainRoutes(handlers.GetAllRoutes(authHandler, usersHandler, friendshipsHandler)...)
+	routerV1.ChainRoutes(handlers.GetAllRoutes(authHandler, usersHandler, friendshipsHandler, wishlistsHandler, wishHandler)...)
 
 	httpServer := core_server.New(
 		cfg.Server,

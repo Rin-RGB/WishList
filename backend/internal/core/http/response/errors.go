@@ -20,10 +20,16 @@ type errorMapping struct {
 }
 
 var errorMappings = []errorMapping{
+	{core_domain.ErrBookingConflict, http.StatusConflict, ErrorResponse{"booking_conflict", "Selected booking is unavailable"}},
+	{core_domain.ErrOwnBooking, http.StatusForbidden, ErrorResponse{"own_wish", "Cannot book your own wish"}},
+	{core_domain.ErrConfirmHiddenEdit, http.StatusConflict, ErrorResponse{"confirm_hidden_edit", "Booking statuses are hidden. Confirm before editing"}},
+	{core_domain.ErrWishBooked, http.StatusConflict, ErrorResponse{"wish_booked", "A booked wish cannot be changed"}},
+	{core_domain.ErrWishNotFound, http.StatusNotFound, ErrorResponse{"wish_not_found", "Wish not found"}},
 	{core_errors.ErrInvalidJSON, http.StatusBadRequest, ErrorResponse{"invalid_json", "Expected one JSON object with the endpoint fields"}},
 	{core_errors.ErrInvalidRequest, http.StatusBadRequest, ErrorResponse{Code: "invalid_request"}},
 	{core_domain.ErrInvalidRegistration, http.StatusBadRequest, ErrorResponse{Code: "invalid_registration"}},
 	{core_domain.ErrInvalidCredentials, http.StatusUnauthorized, ErrorResponse{"invalid_credentials", "Invalid email or password"}},
+	{core_domain.ErrWishlistNotFound, http.StatusNotFound, ErrorResponse{"wishlist_not_found", "Wishlist not found"}},
 	{core_domain.ErrUserNotFound, http.StatusNotFound, ErrorResponse{"user_not_found", "User not found"}},
 	{core_domain.ErrEmailTaken, http.StatusConflict, ErrorResponse{"email_taken", "Email already registered"}},
 	{core_domain.ErrFriendshipExists, http.StatusConflict, ErrorResponse{"friendship_exists", "A friendship or friend request already exists"}},

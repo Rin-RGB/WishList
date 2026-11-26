@@ -29,6 +29,8 @@ func NewTxManager(pool *pgxpool.Pool, timeout time.Duration) *TxManager {
 }
 
 func (m *TxManager) WithinTx(ctx context.Context, fn func(txCtx context.Context) error) error {
+	ctx, cancel := context.WithTimeout(ctx, m.requestTimeout)
+	defer cancel()
 	tx, err := m.pool.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)

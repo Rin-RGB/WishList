@@ -42,3 +42,17 @@ func Auth(verifier accessTokenVerifier, users userGetter) Middleware {
 		})
 	}
 }
+
+// OptionalAuth verifies supplied credentials and lets anonymous requests through.
+func OptionalAuth(auth Middleware) Middleware {
+	return func(next http.Handler) http.Handler {
+		authenticated := auth(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if _, present := r.Header["Authorization"]; present {
+				authenticated.ServeHTTP(w, r)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}

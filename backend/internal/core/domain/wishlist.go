@@ -1,5 +1,9 @@
 package core_domain
 
+import "errors"
+
+var ErrWishlistNotFound = errors.New("wishlist not found")
+
 type BookingVisibilityMode string
 
 const (
@@ -43,6 +47,6 @@ type WishlistView struct {
 }
 
 type WishlistDetails struct {
-	WishlistView
+	Wishlist
 	Wishes []WishView
 }
