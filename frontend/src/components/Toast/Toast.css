@@ -1,0 +1,50 @@
+.toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 6px 25px rgba(0,0,0,.15);
+  animation: toastAppear .25s ease;
+}
+
+.toast p {
+  margin: 0;
+  flex: 1;
+}
+
+.toast--success > span {
+  color: #269B64;
+  font-weight: bold;
+}
+
+.toast--error > span {
+  color: #D62828;
+  font-weight: bold;
+}
+
+.toast button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 20px;
+  color: #888;
+}
+
+@keyframes toastAppear {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

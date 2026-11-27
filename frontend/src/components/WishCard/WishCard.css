@@ -1,0 +1,98 @@
+.wish-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 20px;
+    border-radius: 16px;
+
+    background-color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.wish-card__image {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.wish-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wish-card__title {
+    margin: 0;
+    font-size: 20px;
+}
+
+.wish-card__description {
+    margin: 0;
+    color: #777777;
+    line-height: 1.5;
+}
+
+.wish-card__price {
+    margin: 0;
+    color: #8338EC;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.wish-card__product-link {
+    color: #8338EC;
+    text-decoration: none;
+}
+
+.wish-card__product-link:hover {
+    text-decoration: underline;
+}
+
+.wish-card__items h4 {
+    margin: 0 0 8px;
+}
+
+.wish-card__items ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.wish-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.wish-card__items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wish-card__items h4 {
+    margin: 0;
+}
+
+.wish-card__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: #F8F5FC;
+}
+
+.wish-card__booking {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wish-card__booked {
+    color: #777777;
+    font-size: 14px;
+}

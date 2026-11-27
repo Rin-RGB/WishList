@@ -1,0 +1,96 @@
+.header {
+    width: 100%;
+    background-color: #E9DFF0;
+    padding: 18px 0;
+}
+
+.header__container {
+    max-width: 1300px;
+    width: calc(100% - 48px);
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.header__logo {
+    font-size: 30px;
+    font-weight: 800;
+    color: #8338EC;
+    letter-spacing: -1px;
+}
+
+.header__logo span {
+    color: #FFBE0B;
+}
+
+.header__navigation {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+}
+
+.header__link {
+    font-size: 16px;
+    font-weight: 700;
+    color: #683F6D;
+    transition: color 0.2s ease;
+}
+
+.header__link:hover,
+.header__link--active {
+    color: #8338EC;
+}
+
+.header__profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header__avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+
+    background-color: #8338EC;
+    color: #FFFFFF;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.header__username {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+@media (max-width: 700px) {
+    .header__container {
+        flex-wrap: wrap;
+    }
+
+    .header__navigation {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .header__link {
+        font-size: 13px;
+    }
+}
+.header__profile button.header__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}

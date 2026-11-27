@@ -1,0 +1,43 @@
+.wishlist-details__wishes {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.wishlist-details__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.wish-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+@media (max-width: 600px) {
+    .wish-form__price {
+        grid-template-columns: 1fr;
+    }
+
+    .wish-form__item {
+        flex-wrap: wrap;
+    }
+}
+
+.wishlist-details__share {
+  margin: 16px 0;
+  color: #683F6D;
+}
+.wishlist-details__share button {
+  margin-left: 8px;
+  padding: 7px 12px;
+  border: 1px solid #8338EC;
+  border-radius: 8px;
+  background: transparent;
+  color: #8338EC;
+  cursor: pointer;
+}
