@@ -3,6 +3,8 @@ package core_server
 import (
 	"net/http"
 
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+
 	"Wishlist/internal/core/config"
 	"Wishlist/internal/core/http/handler"
 	"Wishlist/internal/core/http/middleware"
@@ -27,6 +29,7 @@ func New(config core_config.ServerConfig, routers []*Router, middlewares ...core
 
 func registerRouters(routers ...*Router) *http.ServeMux {
 	mux := http.NewServeMux()
+	mux.Handle("GET /swagger/", httpSwagger.WrapHandler)
 	for _, router := range routers {
 		prefix := "/api/" + string(router.version)
 		handler := core_middleware.Chain(router.mux, router.middlewares...)

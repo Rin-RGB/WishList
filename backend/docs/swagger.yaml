@@ -1,0 +1,1063 @@
+basePath: /api/v1
+definitions:
+  core_domain.BookingStatus:
+    enum:
+    - free
+    - booked
+    type: string
+    x-enum-varnames:
+    - BookingFree
+    - BookingBooked
+  core_domain.BookingVisibilityMode:
+    enum:
+    - hidden
+    - visible
+    type: string
+    x-enum-varnames:
+    - BookingVisibilityHidden
+    - BookingVisibilityVisible
+  core_domain.FriendshipStatus:
+    enum:
+    - applied
+    - accepted
+    type: string
+    x-enum-varnames:
+    - FriendshipApplied
+    - FriendshipAccepted
+  core_response.ErrorResponse:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  handlers_dto.BookingRequest:
+    properties:
+      item_ids:
+        items:
+          type: string
+        type: array
+    type: object
+  handlers_dto.CreateFriendshipRequest:
+    properties:
+      friend_id:
+        type: string
+    required:
+    - friend_id
+    type: object
+  handlers_dto.CreateWishRequest:
+    properties:
+      description:
+        type: string
+      image:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/handlers_dto.ItemDraft'
+        maxItems: 20
+        minItems: 1
+        type: array
+      price:
+        $ref: '#/definitions/handlers_dto.Money'
+      product_link:
+        type: string
+      title:
+        type: string
+    required:
+    - items
+    - title
+    type: object
+  handlers_dto.CreateWishlistRequest:
+    properties:
+      booking_visibility_mode:
+        allOf:
+        - $ref: '#/definitions/core_domain.BookingVisibilityMode'
+        enum:
+        - hidden
+        - visible
+      description:
+        type: string
+      title:
+        type: string
+    required:
+    - title
+    type: object
+  handlers_dto.FriendshipResponse:
+    properties:
+      friend_id:
+        type: string
+      id:
+        type: string
+      status:
+        $ref: '#/definitions/core_domain.FriendshipStatus'
+      user_id:
+        type: string
+    type: object
+  handlers_dto.ItemDraft:
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+    required:
+    - title
+    type: object
+  handlers_dto.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  handlers_dto.LoginResponse:
+    properties:
+      access_token:
+        type: string
+      expires_at:
+        type: string
+      token_type:
+        type: string
+    type: object
+  handlers_dto.Money:
+    properties:
+      amount_minor:
+        type: integer
+      currency:
+        type: string
+    type: object
+  handlers_dto.ProfileResponse:
+    properties:
+      birthday:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      nickname:
+        type: string
+    type: object
+  handlers_dto.PublicProfileResponse:
+    properties:
+      id:
+        type: string
+      nickname:
+        type: string
+    type: object
+  handlers_dto.RegisterRequest:
+    properties:
+      birthday:
+        type: string
+      email:
+        type: string
+      nickname:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - nickname
+    - password
+    type: object
+  handlers_dto.UpdateFriendshipRequest:
+    properties:
+      status:
+        allOf:
+        - $ref: '#/definitions/core_domain.FriendshipStatus'
+        enum:
+        - accepted
+    required:
+    - status
+    type: object
+  handlers_dto.UpdateWishRequest:
+    properties:
+      confirm_hidden_edit:
+        type: boolean
+      description:
+        type: string
+      image:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/handlers_dto.ItemDraft'
+        maxItems: 20
+        minItems: 1
+        type: array
+      price:
+        type: object
+      product_link:
+        type: string
+      title:
+        type: string
+    type: object
+  handlers_dto.UpdateWishlistRequest:
+    properties:
+      booking_visibility_mode:
+        allOf:
+        - $ref: '#/definitions/core_domain.BookingVisibilityMode'
+        enum:
+        - hidden
+        - visible
+      description:
+        type: string
+      title:
+        type: string
+    type: object
+  handlers_dto.WishItemResponse:
+    properties:
+      booking_status:
+        $ref: '#/definitions/core_domain.BookingStatus'
+      id:
+        type: string
+      is_booked_by_me:
+        type: boolean
+      position:
+        type: integer
+      title:
+        type: string
+    type: object
+  handlers_dto.WishResponse:
+    properties:
+      booking_status:
+        $ref: '#/definitions/core_domain.BookingStatus'
+      description:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/handlers_dto.WishItemResponse'
+        type: array
+      price:
+        $ref: '#/definitions/handlers_dto.Money'
+      product_link:
+        type: string
+      title:
+        type: string
+    type: object
+  handlers_dto.WishlistDetailsResponse:
+    properties:
+      booking_visibility_mode:
+        $ref: '#/definitions/core_domain.BookingVisibilityMode'
+      description:
+        type: string
+      id:
+        type: string
+      share_token:
+        type: string
+      title:
+        type: string
+      user_id:
+        type: string
+      wishes:
+        items:
+          $ref: '#/definitions/handlers_dto.WishResponse'
+        type: array
+    type: object
+  handlers_dto.WishlistResponse:
+    properties:
+      booking_visibility_mode:
+        $ref: '#/definitions/core_domain.BookingVisibilityMode'
+      description:
+        type: string
+      id:
+        type: string
+      share_token:
+        type: string
+      title:
+        type: string
+      user_id:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Вишлисты, желания, друзья и бронирования.
+  title: Wishlist API
+  version: "1.0"
+paths:
+  /friendships:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers_dto.FriendshipResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить друзей и заявки
+      tags:
+      - friendships
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.CreateFriendshipRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.FriendshipResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отправить заявку в друзья
+      tags:
+      - friendships
+  /friendships/{friendshipId}:
+    delete:
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: friendshipId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отозвать или отклонить заявку либо удалить друга
+      tags:
+      - friendships
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: friendshipId
+        required: true
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.UpdateFriendshipRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.FriendshipResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Принять заявку в друзья
+      tags:
+      - friendships
+  /login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      summary: Вход по email и паролю
+      tags:
+      - auth
+  /me:
+    delete:
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить свой аккаунт
+      tags:
+      - users
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.ProfileResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить свой профиль
+      tags:
+      - users
+  /register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.ProfileResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      summary: Регистрация
+      tags:
+      - auth
+  /users/{userId}:
+    get:
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.PublicProfileResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить публичный профиль
+      tags:
+      - users
+  /wishes/{wishId}:
+    delete:
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить карточку желания
+      tags:
+      - wishes
+    patch:
+      consumes:
+      - application/json
+      description: В скрытом режиме для редактирования передайте confirm_hidden_edit=true.
+        Поля image, product_link и price можно очистить значением null.
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishId
+        required: true
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/definitions/handlers_dto.UpdateWishRequest'
+          - properties:
+              price:
+                $ref: '#/definitions/handlers_dto.Money'
+            type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.WishResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Изменить карточку желания
+      tags:
+      - wishes
+  /wishes/{wishId}/bookings:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishId
+        required: true
+        type: string
+      - description: UUID из ссылки на вишлист
+        format: uuid
+        in: query
+        name: share_token
+        type: string
+      - description: Без тела или с {} применяется ко всей карточке. Для выбора передайте
+          item_ids.
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/handlers_dto.BookingRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Снять свои брони
+      tags:
+      - wishes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishId
+        required: true
+        type: string
+      - description: UUID из ссылки на вишлист
+        format: uuid
+        in: query
+        name: share_token
+        type: string
+      - description: Без тела или с {} применяется ко всей карточке. Для выбора передайте
+          item_ids.
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/handlers_dto.BookingRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Забронировать поджелания или всю карточку
+      tags:
+      - wishes
+  /wishlists:
+    get:
+      parameters:
+      - description: UUID владельца
+        format: uuid
+        in: query
+        name: user_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers_dto.WishlistResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить свои вишлисты или вишлисты друга
+      tags:
+      - wishlists
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.CreateWishlistRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.WishlistResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать вишлист
+      tags:
+      - wishlists
+  /wishlists/{wishlistId}:
+    delete:
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishlistId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить свой вишлист
+      tags:
+      - wishlists
+    get:
+      description: Владелец и друзья могут передать Bearer-токен. Для гостевого доступа
+        укажите share_token.
+      parameters:
+      - description: Bearer access_token
+        in: header
+        name: Authorization
+        type: string
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishlistId
+        required: true
+        type: string
+      - description: UUID из ссылки на вишлист
+        format: uuid
+        in: query
+        name: share_token
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.WishlistDetailsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      summary: Открыть вишлист с карточками
+      tags:
+      - wishlists
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishlistId
+        required: true
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.UpdateWishlistRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.WishlistResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Изменить свой вишлист
+      tags:
+      - wishlists
+  /wishlists/{wishlistId}/wishes:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishlistId
+        required: true
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.CreateWishRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.WishResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать карточку с 1–20 поджеланиями
+      tags:
+      - wishes
+securityDefinitions:
+  BearerAuth:
+    description: Введите Bearer и access_token через пробел.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

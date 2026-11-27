@@ -57,9 +57,9 @@ func (o *OptionalField[T]) UnmarshalJSON(data []byte) error {
 type UpdateWishRequest struct {
 	Title             *string               `json:"title"`
 	Description       *string               `json:"description"`
-	Image             OptionalField[string] `json:"image"`
-	ProductLink       OptionalField[string] `json:"product_link"`
-	Price             OptionalField[Money]  `json:"price"`
+	Image             OptionalField[string] `json:"image" swaggertype:"string"`
+	ProductLink       OptionalField[string] `json:"product_link" swaggertype:"string"`
+	Price             OptionalField[Money]  `json:"price" swaggertype:"object"`
 	Items             *[]ItemDraft          `json:"items" validate:"omitempty,min=1,max=20,dive"`
 	ConfirmHiddenEdit bool                  `json:"confirm_hidden_edit"`
 }
@@ -79,7 +79,7 @@ func (r UpdateWishRequest) Patch() core_domain.WishPatch {
 }
 
 type BookingRequest struct {
-	ItemIDs OptionalField[[]core_domain.ID] `json:"item_ids"`
+	ItemIDs OptionalField[[]core_domain.ID] `json:"item_ids" swaggertype:"array,string"`
 }
 
 type WishItemResponse struct {

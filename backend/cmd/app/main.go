@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+
+	_ "Wishlist/docs"
 	"errors"
 	"fmt"
 	"log"
@@ -37,6 +39,14 @@ import (
 	"go.uber.org/zap"
 )
 
+// @title Wishlist API
+// @version 1.0
+// @description Вишлисты, желания, друзья и бронирования.
+// @BasePath /api/v1
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Введите Bearer и access_token через пробел.
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

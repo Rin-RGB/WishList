@@ -32,6 +32,14 @@ func (h *Handler) Routes() []core_server.Route {
 	}
 }
 
+// @Summary Получить свой профиль
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} handlers_dto.ProfileResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /me [get]
 func (h *Handler) GetCurrentProfile(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -42,6 +50,17 @@ func (h *Handler) GetCurrentProfile(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusOK, handlers_dto.ProfileFromDomain(user))
 }
 
+// @Summary Получить публичный профиль
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Param userId path string true "UUID" format(uuid)
+// @Success 200 {object} handlers_dto.PublicProfileResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /users/{userId} [get]
 func (h *Handler) GetPublicProfile(w *core_response.Writer, r *http.Request) {
 	userID, err := uuid.Parse(r.PathValue("userId"))
 	if err != nil {
@@ -59,6 +78,14 @@ func (h *Handler) GetPublicProfile(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusOK, dtoResponse)
 }
 
+// @Summary Удалить свой аккаунт
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Success 204 "Без тела ответа"
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /me [delete]
 func (h *Handler) DeleteAccount(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {

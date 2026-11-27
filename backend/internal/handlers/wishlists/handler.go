@@ -36,6 +36,18 @@ func (h *Handler) Routes() []core_server.Route {
 	}
 }
 
+// @Summary Создать вишлист
+// @Tags wishlists
+// @Produce json
+// @Security BearerAuth
+// @Accept json
+// @Param request body handlers_dto.CreateWishlistRequest true "Тело запроса"
+// @Success 201 {object} handlers_dto.WishlistResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishlists [post]
 func (h *Handler) CreateWishlist(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -59,6 +71,20 @@ func (h *Handler) CreateWishlist(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusCreated, handlers_dto.WishlistFromDomain(list))
 }
 
+// @Summary Изменить свой вишлист
+// @Tags wishlists
+// @Produce json
+// @Security BearerAuth
+// @Param wishlistId path string true "UUID" format(uuid)
+// @Accept json
+// @Param request body handlers_dto.UpdateWishlistRequest true "Тело запроса"
+// @Success 200 {object} handlers_dto.WishlistResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishlists/{wishlistId} [patch]
 func (h *Handler) UpdateWishlist(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -86,6 +112,17 @@ func (h *Handler) UpdateWishlist(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusOK, handlers_dto.WishlistFromDomain(list))
 }
 
+// @Summary Удалить свой вишлист
+// @Tags wishlists
+// @Produce json
+// @Security BearerAuth
+// @Param wishlistId path string true "UUID" format(uuid)
+// @Success 204 "Без тела ответа"
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishlists/{wishlistId} [delete]
 func (h *Handler) DeleteWishlist(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -104,6 +141,16 @@ func (h *Handler) DeleteWishlist(w *core_response.Writer, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// @Summary Получить свои вишлисты или вишлисты друга
+// @Tags wishlists
+// @Produce json
+// @Security BearerAuth
+// @Param user_id query string false "UUID владельца" format(uuid)
+// @Success 200 {array} handlers_dto.WishlistResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishlists [get]
 func (h *Handler) ListWishlists(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -132,6 +179,19 @@ func (h *Handler) ListWishlists(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusOK, result)
 }
 
+// @Summary Открыть вишлист с карточками
+// @Tags wishlists
+// @Produce json
+// @Description Владелец и друзья могут передать Bearer-токен. Для гостевого доступа укажите share_token.
+// @Param Authorization header string false "Bearer access_token"
+// @Param wishlistId path string true "UUID" format(uuid)
+// @Param share_token query string false "UUID из ссылки на вишлист" format(uuid)
+// @Success 200 {object} handlers_dto.WishlistDetailsResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishlists/{wishlistId} [get]
 func (h *Handler) GetWishlist(w *core_response.Writer, r *http.Request) {
 	id, err := uuid.Parse(r.PathValue("wishlistId"))
 	if err != nil {

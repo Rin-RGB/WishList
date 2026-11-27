@@ -53,6 +53,20 @@ func (h *Handler) decode(w *core_response.Writer, r *http.Request, input any) er
 	return core_request.DecodeAndValidate(r, input, h.validator)
 }
 
+// @Summary Создать карточку с 1–20 поджеланиями
+// @Tags wishes
+// @Produce json
+// @Security BearerAuth
+// @Param wishlistId path string true "UUID" format(uuid)
+// @Accept json
+// @Param request body handlers_dto.CreateWishRequest true "Тело запроса"
+// @Success 201 {object} handlers_dto.WishResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishlists/{wishlistId}/wishes [post]
 func (h *Handler) Create(w *core_response.Writer, r *http.Request) {
 	actor, id, err := requestIDs(r, "wishlistId")
 	if err != nil {
@@ -72,6 +86,22 @@ func (h *Handler) Create(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusCreated, handlers_dto.WishFromDomain(wish))
 }
 
+// @Summary Изменить карточку желания
+// @Tags wishes
+// @Produce json
+// @Security BearerAuth
+// @Param wishId path string true "UUID" format(uuid)
+// @Description В скрытом режиме для редактирования передайте confirm_hidden_edit=true. Поля image, product_link и price можно очистить значением null.
+// @Accept json
+// @Param request body handlers_dto.UpdateWishRequest{price=handlers_dto.Money} true "Тело запроса"
+// @Success 200 {object} handlers_dto.WishResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishes/{wishId} [patch]
 func (h *Handler) Update(w *core_response.Writer, r *http.Request) {
 	actor, id, err := requestIDs(r, "wishId")
 	if err != nil {
@@ -91,6 +121,18 @@ func (h *Handler) Update(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusOK, handlers_dto.WishFromDomain(wish))
 }
 
+// @Summary Удалить карточку желания
+// @Tags wishes
+// @Produce json
+// @Security BearerAuth
+// @Param wishId path string true "UUID" format(uuid)
+// @Success 204 "Без тела ответа"
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishes/{wishId} [delete]
 func (h *Handler) Delete(w *core_response.Writer, r *http.Request) {
 	actor, id, err := requestIDs(r, "wishId")
 	if err != nil {
@@ -104,10 +146,44 @@ func (h *Handler) Delete(w *core_response.Writer, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// @Summary Забронировать поджелания или всю карточку
+// @Tags wishes
+// @Produce json
+// @Security BearerAuth
+// @Param wishId path string true "UUID" format(uuid)
+// @Param share_token query string false "UUID из ссылки на вишлист" format(uuid)
+// @Accept json
+// @Param request body handlers_dto.BookingRequest false "Без тела или с {} применяется ко всей карточке. Для выбора передайте item_ids."
+// @Success 204 "Без тела ответа"
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 403 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishes/{wishId}/bookings [post]
 func (h *Handler) Book(w *core_response.Writer, r *http.Request) {
 	h.changeBooking(w, r, h.service.Book)
 }
 
+// @Summary Снять свои брони
+// @Tags wishes
+// @Produce json
+// @Security BearerAuth
+// @Param wishId path string true "UUID" format(uuid)
+// @Param share_token query string false "UUID из ссылки на вишлист" format(uuid)
+// @Accept json
+// @Param request body handlers_dto.BookingRequest false "Без тела или с {} применяется ко всей карточке. Для выбора передайте item_ids."
+// @Success 204 "Без тела ответа"
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 403 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /wishes/{wishId}/bookings [delete]
 func (h *Handler) CancelBooking(w *core_response.Writer, r *http.Request) {
 	h.changeBooking(w, r, h.service.CancelBooking)
 }

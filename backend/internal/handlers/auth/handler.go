@@ -31,6 +31,17 @@ func (h *Handler) Routes() []core_server.Route {
 	}
 }
 
+// @Summary Регистрация
+// @Tags auth
+// @Produce json
+// @Accept json
+// @Param request body handlers_dto.RegisterRequest true "Тело запроса"
+// @Success 201 {object} handlers_dto.ProfileResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /register [post]
 func (h *Handler) Register(w *core_response.Writer, r *http.Request) {
 	var input handlers_dto.RegisterRequest
 	r.Body = http.MaxBytesReader(w.Unwrap(), r.Body, maxAuthRequestBytes)
@@ -60,6 +71,17 @@ func (h *Handler) Register(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusCreated, handlers_dto.ProfileFromDomain(user))
 }
 
+// @Summary Вход по email и паролю
+// @Tags auth
+// @Produce json
+// @Accept json
+// @Param request body handlers_dto.LoginRequest true "Тело запроса"
+// @Success 200 {object} handlers_dto.LoginResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /login [post]
 func (h *Handler) Login(w *core_response.Writer, r *http.Request) {
 	var input handlers_dto.LoginRequest
 	r.Body = http.MaxBytesReader(w.Unwrap(), r.Body, maxAuthRequestBytes)

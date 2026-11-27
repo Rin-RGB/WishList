@@ -37,6 +37,14 @@ func (h *Handler) Routes() []core_server.Route {
 	}
 }
 
+// @Summary Получить друзей и заявки
+// @Tags friendships
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} handlers_dto.FriendshipResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /friendships [get]
 func (h *Handler) ListFriendships(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -56,6 +64,20 @@ func (h *Handler) ListFriendships(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusOK, dtoResponse)
 }
 
+// @Summary Отправить заявку в друзья
+// @Tags friendships
+// @Produce json
+// @Security BearerAuth
+// @Accept json
+// @Param request body handlers_dto.CreateFriendshipRequest true "Тело запроса"
+// @Success 201 {object} handlers_dto.FriendshipResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /friendships [post]
 func (h *Handler) SendFriendRequest(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -84,6 +106,21 @@ func (h *Handler) SendFriendRequest(w *core_response.Writer, r *http.Request) {
 	w.WriteJSON(http.StatusCreated, dtoResponse)
 }
 
+// @Summary Принять заявку в друзья
+// @Tags friendships
+// @Produce json
+// @Security BearerAuth
+// @Param friendshipId path string true "UUID" format(uuid)
+// @Accept json
+// @Param request body handlers_dto.UpdateFriendshipRequest true "Тело запроса"
+// @Success 200 {object} handlers_dto.FriendshipResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 403 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /friendships/{friendshipId} [patch]
 func (h *Handler) AcceptFriendRequest(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
@@ -113,6 +150,17 @@ func (h *Handler) AcceptFriendRequest(w *core_response.Writer, r *http.Request) 
 	w.WriteJSON(http.StatusOK, dtoResponse)
 }
 
+// @Summary Отозвать или отклонить заявку либо удалить друга
+// @Tags friendships
+// @Produce json
+// @Security BearerAuth
+// @Param friendshipId path string true "UUID" format(uuid)
+// @Success 204 "Без тела ответа"
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 404 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /friendships/{friendshipId} [delete]
 func (h *Handler) DeleteFriendship(w *core_response.Writer, r *http.Request) {
 	user, ok := core_middleware.CurrentUser(r.Context())
 	if !ok {
