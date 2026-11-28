@@ -1,0 +1,4 @@
+BEGIN;
+DROP TABLE wish_items;
+DROP TABLE wishes;
+COMMIT;
