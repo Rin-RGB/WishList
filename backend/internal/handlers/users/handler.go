@@ -84,6 +84,7 @@ func (h *Handler) GetPublicProfile(w *core_response.Writer, r *http.Request) {
 // @Security BearerAuth
 // @Success 204 "Без тела ответа"
 // @Failure 401 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse "Есть активная бронь в удаляемом вишлисте"
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /me [delete]
 func (h *Handler) DeleteAccount(w *core_response.Writer, r *http.Request) {

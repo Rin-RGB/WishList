@@ -97,7 +97,9 @@ func (r *Repository) CreateRequest(ctx context.Context, senderID, recipientID co
 		if err != nil {
 			return fmt.Errorf("insert friend request: %w", err)
 		}
-		return nil
+		_, err = executor.Exec(txCtx, `INSERT INTO notifications(user_id,kind,friendship_id)
+          SELECT id,'friend_request',$2::text::uuid FROM users WHERE id=$1::text::uuid AND notifications_enabled`, string(recipientID), row.id)
+		return err
 	})
 	if err != nil {
 		return core_domain.Friendship{}, err

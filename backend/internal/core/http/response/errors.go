@@ -20,6 +20,9 @@ type errorMapping struct {
 }
 
 var errorMappings = []errorMapping{
+	{core_domain.ErrAdminRequired, http.StatusForbidden, ErrorResponse{"admin_required", "Administrator access required"}},
+	{core_domain.ErrProductNotFound, http.StatusNotFound, ErrorResponse{"product_not_found", "Advertised product not found"}},
+	{core_domain.ErrNotificationNotFound, http.StatusNotFound, ErrorResponse{"notification_not_found", "Notification not found"}},
 	{core_domain.ErrBookingConflict, http.StatusConflict, ErrorResponse{"booking_conflict", "Selected booking is unavailable"}},
 	{core_domain.ErrOwnBooking, http.StatusForbidden, ErrorResponse{"own_wish", "Cannot book your own wish"}},
 	{core_domain.ErrConfirmHiddenEdit, http.StatusConflict, ErrorResponse{"confirm_hidden_edit", "Booking statuses are hidden. Confirm before editing"}},

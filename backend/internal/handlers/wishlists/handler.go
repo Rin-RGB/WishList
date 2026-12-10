@@ -121,6 +121,7 @@ func (h *Handler) UpdateWishlist(w *core_response.Writer, r *http.Request) {
 // @Failure 400 {object} core_response.ErrorResponse
 // @Failure 401 {object} core_response.ErrorResponse
 // @Failure 404 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse "Есть активная бронь в удаляемом вишлисте"
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /wishlists/{wishlistId} [delete]
 func (h *Handler) DeleteWishlist(w *core_response.Writer, r *http.Request) {

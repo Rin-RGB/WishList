@@ -6,6 +6,7 @@ import (
 
 	"Wishlist/internal/core/domain"
 	"Wishlist/internal/repository"
+	"Wishlist/internal/repository/postgres"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -56,7 +57,7 @@ func (r *Repository) Update(ctx context.Context, w core_domain.Wish) error {
 
 func (r *Repository) Delete(ctx context.Context, id core_domain.ID) error {
 	_, err := r.txManager.GetExecutor(ctx).Exec(ctx, "DELETE FROM wishes WHERE id=$1::text::uuid", string(id))
-	return err
+	return repository_postgres.MapWishDeletionError(err)
 }
 
 func (r *Repository) ListViews(ctx context.Context, list core_domain.Wishlist, viewer *core_domain.ID) ([]core_domain.WishView, error) {

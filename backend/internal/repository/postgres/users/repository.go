@@ -7,6 +7,7 @@ import (
 
 	"Wishlist/internal/core/domain"
 	"Wishlist/internal/repository"
+	"Wishlist/internal/repository/postgres"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -103,7 +104,7 @@ func (r *Repository) DeleteUser(ctx context.Context, userID core_domain.ID) erro
 	const query = `DELETE FROM users WHERE id = $1::text::uuid`
 	result, err := r.txManager.GetExecutor(ctx).Exec(ctx, query, string(userID))
 	if err != nil {
-		return fmt.Errorf("delete user: %w", err)
+		return fmt.Errorf("delete user: %w", repository_postgres.MapWishDeletionError(err))
 	}
 	if result.RowsAffected() == 0 {
 		return core_domain.ErrUserNotFound
