@@ -44,7 +44,7 @@ func (h *Handler) Routes() []core_server.Route {
 // @Router /notifications [get]
 func (h *Handler) Inbox(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
+	user, ok := core_middleware.CurrentIdentity(ctx)
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -75,7 +75,7 @@ func (h *Handler) Inbox(w *core_response.Writer, r *http.Request) {
 // @Router /notifications/{notificationId}/read [patch]
 func (h *Handler) MarkRead(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
+	user, ok := core_middleware.CurrentIdentity(ctx)
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -108,7 +108,7 @@ func (h *Handler) MarkRead(w *core_response.Writer, r *http.Request) {
 // @Router /me/notification-settings [patch]
 func (h *Handler) SetEnabled(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
+	user, ok := core_middleware.CurrentIdentity(ctx)
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return

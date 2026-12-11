@@ -47,7 +47,7 @@ func (h *Handler) Routes() []core_server.Route {
 // @Router /wishes/{wishId}/comments [get]
 func (h *Handler) List(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
+	user, ok := core_middleware.CurrentIdentity(ctx)
 	parsed, err := uuid.Parse(r.PathValue("wishId"))
 	if err != nil {
 		w.WriteError(core_errors.ErrInvalidRequest)
@@ -98,7 +98,7 @@ func (h *Handler) List(w *core_response.Writer, r *http.Request) {
 // @Router /wishes/{wishId}/comments [post]
 func (h *Handler) Create(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
+	user, ok := core_middleware.CurrentIdentity(ctx)
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return

@@ -13,6 +13,7 @@ import (
 	_ "Wishlist/docs"
 	"Wishlist/internal/core/auth"
 	"Wishlist/internal/core/config"
+	"Wishlist/internal/core/domain"
 	"Wishlist/internal/core/http/middleware"
 	"Wishlist/internal/core/http/server"
 	"Wishlist/internal/core/logger"
@@ -114,7 +115,8 @@ func run(ctx context.Context) error {
 	wishService := service_wishes.NewService(wishRepo, itemRepo, txManager)
 	wishlistsService := service_wishlists.NewService(wishlistsRepository, wishRepo, txManager)
 	requestValidator := validator.New()
-	authMiddleware := core_middleware.Auth(tokenProvider, usersService)
+	authMiddleware := core_middleware.Auth(tokenProvider, core_domain.RoleUser, core_domain.RoleAdmin)
+	adminMiddleware := core_middleware.Auth(tokenProvider, core_domain.RoleAdmin)
 
 	authHandler := handlers_auth.NewHandler(authService, requestValidator)
 	usersHandler := handlers_users.NewHandler(usersService, authMiddleware)
@@ -129,7 +131,7 @@ func run(ctx context.Context) error {
 	workerDone := make(chan struct{})
 	go func() { defer close(workerDone); notificationService.RunBirthdayReminders(workerCtx) }()
 	defer func() { cancelWorker(); <-workerDone }()
-	adsHandler := handlers_ads.NewHandler(adsService, requestValidator, authMiddleware)
+	adsHandler := handlers_ads.NewHandler(adsService, requestValidator, authMiddleware, adminMiddleware)
 	commentsHandler := handlers_comments.NewHandler(commentsService, requestValidator, authMiddleware)
 	notificationsHandler := handlers_notifications.NewHandler(notificationService, requestValidator, authMiddleware)
 	routerV1 := core_server.NewAPIVersionRouter(core_server.Version1)

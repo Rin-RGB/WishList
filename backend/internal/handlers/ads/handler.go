@@ -15,23 +15,24 @@ import (
 )
 
 type Handler struct {
-	service   service
-	validator core_request.Validator
-	auth      core_middleware.Middleware
+	service     service
+	validator   core_request.Validator
+	auth, admin core_middleware.Middleware
 }
 
-func NewHandler(s service, v core_request.Validator, a core_middleware.Middleware) *Handler {
-	return &Handler{s, v, a}
+func NewHandler(s service, v core_request.Validator, auth, admin core_middleware.Middleware) *Handler {
+	return &Handler{s, v, auth, admin}
 }
 
 func (h *Handler) Routes() []core_server.Route {
 	auth := []core_middleware.Middleware{h.auth}
+	admin := []core_middleware.Middleware{h.admin}
 	return []core_server.Route{
 		{Method: http.MethodGet, Path: "/ads/products", Handler: h.Products},
 		{Method: http.MethodGet, Path: "/ads/categories", Handler: h.Categories},
-		{Method: http.MethodPost, Path: "/ads/products", Handler: h.Create, Middlewares: auth},
-		{Method: http.MethodPut, Path: "/ads/products/{productId}", Handler: h.Replace, Middlewares: auth},
-		{Method: http.MethodDelete, Path: "/ads/products/{productId}", Handler: h.Delete, Middlewares: auth},
+		{Method: http.MethodPost, Path: "/ads/products", Handler: h.Create, Middlewares: admin},
+		{Method: http.MethodPut, Path: "/ads/products/{productId}", Handler: h.Replace, Middlewares: admin},
+		{Method: http.MethodDelete, Path: "/ads/products/{productId}", Handler: h.Delete, Middlewares: admin},
 		{Method: http.MethodPost, Path: "/ads/products/{productId}/wishes", Handler: h.AddToWishlist, Middlewares: auth},
 	}
 }
@@ -107,18 +108,13 @@ func (h *Handler) Categories(w *core_response.Writer, r *http.Request) {
 // @Router /ads/products [post]
 func (h *Handler) Create(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
-	if !ok {
-		w.WriteError(core_errors.ErrNotAuthorized)
-		return
-	}
 	var input handlers_dto.AdProductRequest
 	r.Body = http.MaxBytesReader(w.Unwrap(), r.Body, 64<<10)
 	if err := core_request.DecodeAndValidate(r, &input, h.validator); err != nil {
 		w.WriteError(err)
 		return
 	}
-	saved, err := h.service.Save(ctx, user.ID, nil, input.Fields(), input.Categories)
+	saved, err := h.service.Save(ctx, nil, input.Fields(), input.Categories)
 	if err != nil {
 		w.WriteError(err)
 		return
@@ -145,11 +141,6 @@ func (h *Handler) Create(w *core_response.Writer, r *http.Request) {
 // @Router /ads/products/{productId} [put]
 func (h *Handler) Replace(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
-	if !ok {
-		w.WriteError(core_errors.ErrNotAuthorized)
-		return
-	}
 	parsed, err := uuid.Parse(r.PathValue("productId"))
 	if err != nil {
 		w.WriteError(core_errors.ErrInvalidRequest)
@@ -162,7 +153,7 @@ func (h *Handler) Replace(w *core_response.Writer, r *http.Request) {
 		w.WriteError(err)
 		return
 	}
-	saved, err := h.service.Save(ctx, user.ID, &id, input.Fields(), input.Categories)
+	saved, err := h.service.Save(ctx, &id, input.Fields(), input.Categories)
 	if err != nil {
 		w.WriteError(err)
 		return
@@ -186,18 +177,13 @@ func (h *Handler) Replace(w *core_response.Writer, r *http.Request) {
 // @Router /ads/products/{productId} [delete]
 func (h *Handler) Delete(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
-	if !ok {
-		w.WriteError(core_errors.ErrNotAuthorized)
-		return
-	}
 	parsed, err := uuid.Parse(r.PathValue("productId"))
 	if err != nil {
 		w.WriteError(core_errors.ErrInvalidRequest)
 		return
 	}
 	id := core_domain.ID(parsed.String())
-	if err := h.service.Delete(ctx, user.ID, id); err != nil {
+	if err := h.service.Delete(ctx, id); err != nil {
 		w.WriteError(err)
 		return
 	}
@@ -221,7 +207,7 @@ func (h *Handler) Delete(w *core_response.Writer, r *http.Request) {
 // @Router /ads/products/{productId}/wishes [post]
 func (h *Handler) AddToWishlist(w *core_response.Writer, r *http.Request) {
 	ctx := r.Context()
-	user, ok := core_middleware.CurrentUser(ctx)
+	user, ok := core_middleware.CurrentIdentity(ctx)
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return

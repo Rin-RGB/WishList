@@ -9,7 +9,6 @@ import (
 type catalog interface {
 	Products(context.Context, *core_domain.ID, *core_domain.ID) ([]core_domain.AdProduct, error)
 	Categories(context.Context) ([]core_domain.AdCategory, error)
-	RequireAdmin(context.Context, core_domain.ID) error
 	SaveProduct(context.Context, *core_domain.ID, core_domain.WishFields, []string) (core_domain.ID, error)
 	DeleteProduct(context.Context, core_domain.ID) error
 }

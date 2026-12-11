@@ -67,18 +67,6 @@ func (r *Repository) Categories(ctx context.Context) ([]core_domain.AdCategory, 
 	return result, rows.Err()
 }
 
-func (r *Repository) RequireAdmin(ctx context.Context, actor core_domain.ID) error {
-	var admin bool
-	err := r.tx.GetExecutor(ctx).QueryRow(ctx, "SELECT is_admin FROM users WHERE id=$1::text::uuid FOR SHARE", actor).Scan(&admin)
-	if err != nil {
-		return err
-	}
-	if !admin {
-		return core_domain.ErrAdminRequired
-	}
-	return nil
-}
-
 func (r *Repository) SaveProduct(ctx context.Context, id *core_domain.ID, f core_domain.WishFields, categories []string) (core_domain.ID, error) {
 	exec := r.tx.GetExecutor(ctx)
 	var amount, currency any

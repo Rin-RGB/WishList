@@ -32,11 +32,8 @@ func (s *Service) Categories(ctx context.Context) ([]core_domain.AdCategory, err
 
 var currencyPattern = regexp.MustCompile("^[A-Z]{3}$")
 
-func (s *Service) Save(ctx context.Context, actor core_domain.ID, id *core_domain.ID, f core_domain.WishFields, categories []string) (saved core_domain.ID, err error) {
+func (s *Service) Save(ctx context.Context, id *core_domain.ID, f core_domain.WishFields, categories []string) (saved core_domain.ID, err error) {
 	err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
-		if err := s.repo.RequireAdmin(ctx, actor); err != nil {
-			return err
-		}
 		f.Title = strings.TrimSpace(f.Title)
 		if f.Title == "" || len(categories) == 0 {
 			return fmt.Errorf("%w: title and categories required", core_errors.ErrInvalidRequest)
@@ -67,13 +64,8 @@ func (s *Service) Save(ctx context.Context, actor core_domain.ID, id *core_domai
 	return
 }
 
-func (s *Service) Delete(ctx context.Context, actor, id core_domain.ID) error {
-	return s.tx.WithinTx(ctx, func(ctx context.Context) error {
-		if err := s.repo.RequireAdmin(ctx, actor); err != nil {
-			return err
-		}
-		return s.repo.DeleteProduct(ctx, id)
-	})
+func (s *Service) Delete(ctx context.Context, id core_domain.ID) error {
+	return s.repo.DeleteProduct(ctx, id)
 }
 
 func (s *Service) AddToWishlist(ctx context.Context, actor, list, product core_domain.ID) (core_domain.WishView, error) {

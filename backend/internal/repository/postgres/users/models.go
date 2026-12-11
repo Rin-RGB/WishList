@@ -12,4 +12,5 @@ type userRow struct {
 type userCredentialsRow struct {
 	id           string
 	passwordHash string
+	isAdmin      bool
 }

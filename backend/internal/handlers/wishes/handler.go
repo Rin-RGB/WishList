@@ -37,7 +37,7 @@ func (h *Handler) Routes() []core_server.Route {
 }
 
 func requestIDs(r *http.Request, param string) (core_domain.ID, core_domain.ID, error) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		return "", "", core_errors.ErrNotAuthorized
 	}

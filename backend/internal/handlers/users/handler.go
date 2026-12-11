@@ -1,6 +1,7 @@
 package handlers_users
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -41,12 +42,21 @@ func (h *Handler) Routes() []core_server.Route {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /me [get]
 func (h *Handler) GetCurrentProfile(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	identity, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
 	}
 
+	user, err := h.service.GetUser(r.Context(), identity.ID)
+	if errors.Is(err, core_domain.ErrUserNotFound) {
+		w.WriteError(core_errors.ErrNotAuthorized)
+		return
+	}
+	if err != nil {
+		w.WriteError(err)
+		return
+	}
 	w.WriteJSON(http.StatusOK, handlers_dto.ProfileFromDomain(user))
 }
 
@@ -88,13 +98,13 @@ func (h *Handler) GetPublicProfile(w *core_response.Writer, r *http.Request) {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /me [delete]
 func (h *Handler) DeleteAccount(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	identity, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
 	}
 
-	if err := h.service.DeleteAccount(r.Context(), user.ID); err != nil {
+	if err := h.service.DeleteAccount(r.Context(), identity.ID); err != nil {
 		w.WriteError(err)
 		return
 	}

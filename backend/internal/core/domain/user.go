@@ -4,6 +4,18 @@ import "time"
 
 type ID string
 
+type UserRole string
+
+const (
+	RoleUser  UserRole = "user"
+	RoleAdmin UserRole = "admin"
+)
+
+type Identity struct {
+	ID   ID
+	Role UserRole
+}
+
 type User struct {
 	PublicProfile
 	Email    string

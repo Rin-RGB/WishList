@@ -49,7 +49,7 @@ func (h *Handler) Routes() []core_server.Route {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /wishlists [post]
 func (h *Handler) CreateWishlist(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -86,7 +86,7 @@ func (h *Handler) CreateWishlist(w *core_response.Writer, r *http.Request) {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /wishlists/{wishlistId} [patch]
 func (h *Handler) UpdateWishlist(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -125,7 +125,7 @@ func (h *Handler) UpdateWishlist(w *core_response.Writer, r *http.Request) {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /wishlists/{wishlistId} [delete]
 func (h *Handler) DeleteWishlist(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -153,7 +153,7 @@ func (h *Handler) DeleteWishlist(w *core_response.Writer, r *http.Request) {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /wishlists [get]
 func (h *Handler) ListWishlists(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -200,7 +200,7 @@ func (h *Handler) GetWishlist(w *core_response.Writer, r *http.Request) {
 		return
 	}
 	var access core_domain.WishlistAccess
-	if user, ok := core_middleware.CurrentUser(r.Context()); ok {
+	if user, ok := core_middleware.CurrentIdentity(r.Context()); ok {
 		access.ViewerID = &user.ID
 	}
 	query := r.URL.Query()

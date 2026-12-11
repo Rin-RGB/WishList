@@ -11,6 +11,11 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+type accessClaims struct {
+	jwt.RegisteredClaims
+	Role core_domain.UserRole `json:"role"`
+}
+
 const issuer = "wishlist"
 
 type AccessTokenProvider struct {
@@ -28,13 +33,13 @@ func NewAccessTokenProvider(signingKey string, ttl time.Duration) (*AccessTokenP
 	return &AccessTokenProvider{key: []byte(signingKey), ttl: ttl}, nil
 }
 
-func (t *AccessTokenProvider) GenerateAccessToken(_ context.Context, userID core_domain.ID) (core_domain.AccessToken, error) {
+func (t *AccessTokenProvider) GenerateAccessToken(_ context.Context, identity core_domain.Identity) (core_domain.AccessToken, error) {
 	now := time.Now().UTC()
 	expiresAt := jwt.NewNumericDate(now.Add(t.ttl))
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Issuer: issuer, Subject: string(userID),
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims{Role: identity.Role, RegisteredClaims: jwt.RegisteredClaims{
+		Issuer: issuer, Subject: string(identity.ID),
 		IssuedAt: jwt.NewNumericDate(now), ExpiresAt: expiresAt,
-	})
+	}})
 
 	value, err := token.SignedString(t.key)
 	if err != nil {
@@ -43,14 +48,14 @@ func (t *AccessTokenProvider) GenerateAccessToken(_ context.Context, userID core
 	return core_domain.AccessToken{Value: value, ExpiresAt: expiresAt.Time}, nil
 }
 
-func (t *AccessTokenProvider) VerifyAccessToken(value string) (core_domain.ID, error) {
-	var claims jwt.RegisteredClaims
+func (t *AccessTokenProvider) VerifyAccessToken(value string) (core_domain.Identity, error) {
+	var claims accessClaims
 	token, err := jwt.ParseWithClaims(value, &claims, func(*jwt.Token) (any, error) {
 		return t.key, nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
 		jwt.WithIssuer(issuer), jwt.WithExpirationRequired())
-	if err != nil || !token.Valid || claims.Subject == "" {
-		return "", core_errors.ErrInvalidToken
+	if err != nil || !token.Valid || claims.Subject == "" || (claims.Role != core_domain.RoleUser && claims.Role != core_domain.RoleAdmin) {
+		return core_domain.Identity{}, core_errors.ErrInvalidToken
 	}
-	return core_domain.ID(claims.Subject), nil
+	return core_domain.Identity{ID: core_domain.ID(claims.Subject), Role: claims.Role}, nil
 }
