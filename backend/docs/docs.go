@@ -699,7 +699,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handlers_dto.ProfileResponse"
+                            "$ref": "#/definitions/handlers_dto.CurrentProfileResponse"
                         }
                     },
                     "401": {
@@ -1933,6 +1933,17 @@ const docTemplate = `{
                 "FriendshipAccepted"
             ]
         },
+        "core_domain.UserRole": {
+            "type": "string",
+            "enum": [
+                "user",
+                "admin"
+            ],
+            "x-enum-varnames": [
+                "RoleUser",
+                "RoleAdmin"
+            ]
+        },
         "core_response.ErrorResponse": {
             "type": "object",
             "properties": {
@@ -2103,6 +2114,26 @@ const docTemplate = `{
                 },
                 "title": {
                     "type": "string"
+                }
+            }
+        },
+        "handlers_dto.CurrentProfileResponse": {
+            "type": "object",
+            "properties": {
+                "birthday": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "nickname": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/core_domain.UserRole"
                 }
             }
         },

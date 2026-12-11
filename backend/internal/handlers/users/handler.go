@@ -37,7 +37,7 @@ func (h *Handler) Routes() []core_server.Route {
 // @Tags users
 // @Produce json
 // @Security BearerAuth
-// @Success 200 {object} handlers_dto.ProfileResponse
+// @Success 200 {object} handlers_dto.CurrentProfileResponse
 // @Failure 401 {object} core_response.ErrorResponse
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /me [get]
@@ -57,7 +57,10 @@ func (h *Handler) GetCurrentProfile(w *core_response.Writer, r *http.Request) {
 		w.WriteError(err)
 		return
 	}
-	w.WriteJSON(http.StatusOK, handlers_dto.ProfileFromDomain(user))
+	w.WriteJSON(http.StatusOK, handlers_dto.CurrentProfileResponse{
+		ProfileResponse: handlers_dto.ProfileFromDomain(user),
+		Role:            identity.Role,
+	})
 }
 
 // @Summary Получить публичный профиль

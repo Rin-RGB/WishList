@@ -18,6 +18,11 @@ type ProfileResponse struct {
 	Birthday *string        `json:"birthday"`
 }
 
+type CurrentProfileResponse struct {
+	ProfileResponse
+	Role core_domain.UserRole `json:"role"`
+}
+
 func ProfileFromDomain(user core_domain.User) ProfileResponse {
 	response := ProfileResponse{
 		ID: user.ID, Email: user.Email, Nickname: user.Nickname,
