@@ -3,7 +3,7 @@
 .wish-comments__panel { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
 .wish-comments__list { display: flex; flex-direction: column; gap: 10px; }
 .wish-comments__comment { padding: 12px 14px; border-radius: 12px; background: #F8F5FC; }
-.wish-comments__comment--owner { border-left: 3px solid #8338EC; background: #F2EAFB; }
+.wish-comments__comment--owner { border: 1px solid #8338EC; background: #F2EAFB; }
 .wish-comments__meta { display: flex; justify-content: space-between; gap: 12px; color: #683F6D; font-size: 13px; }
 .wish-comments__meta time { color: #927E97; }
 .wish-comments__comment p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
