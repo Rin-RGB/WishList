@@ -29,6 +29,10 @@
 }
 
 .wishlist-details__share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 16px 0;
   color: #683F6D;
 }
@@ -40,4 +44,19 @@
   background: transparent;
   color: #8338EC;
   cursor: pointer;
+}
+.wishlist-details__wish-entry { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.wishlist-details__share button.is-copied {
+  border-color: #2D8A5D;
+  background: #EAF7F0;
+  color: #26734D;
+}
+.wishlist-details__share-success {
+  color: #26734D;
+  font-size: 13px;
+}
+.wishlist-details__share-error {
+  color: #B01D6B;
+  font-size: 13px;
 }

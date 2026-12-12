@@ -49,6 +49,7 @@ export async function apiRequest(endpoint, options = {}) {
     invalid_request: 'Некорректно заполнены данные.',
     invalid_json: 'Ошибка отправки данных.',
     unauthorized: 'Необходимо войти в аккаунт.',
+    admin_required: 'Управление рекламным каталогом доступно только администратору.',
     wishlist_not_found: 'Вишлист не найден.',
     wish_not_found: 'Желание не найдено.',
     user_not_found: 'Пользователь не найден.',

@@ -1,0 +1,37 @@
+.ideas-page { display: flex; flex-direction: column; gap: 22px; }
+.ideas-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ideas-toolbar label { display: flex; align-items: center; gap: 10px; color: #683F6D; font-weight: 600; }
+.ideas-toolbar select, .ideas-modal__select { min-width: 190px; padding: 10px 12px; border: 1px solid #E5DCE8; border-radius: 9px; background: white; font: inherit; }
+.ideas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+.idea-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+.idea-card__image { width: 100%; height: 190px; object-fit: cover; background: #F8F5FC; }
+.idea-card__image--empty { display: grid; place-items: center; color: #927E97; }
+.idea-card__body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; height: 100%; }
+.idea-card__body h2 { margin: 0; color: #683F6D; font-size: 20px; }
+.idea-card__body p { margin: 0; color: #77677D; line-height: 1.45; }
+.idea-card__body > a { color: #8338EC; text-decoration: none; }
+.idea-card__body > a:hover { text-decoration: underline; }
+.idea-card__categories { display: flex; flex-wrap: wrap; gap: 6px; }
+.idea-card__categories span { padding: 4px 9px; border-radius: 20px; background: #F1E8FA; color: #683F6D; font-size: 12px; }
+.idea-card__admin-actions, .ideas-admin__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ideas-admin__form { display: flex; flex-direction: column; gap: 14px; max-width: 650px; }
+.ideas-admin__form h3 { margin: 0; }
+.ideas-admin__form > label, .ideas-admin__price label { display: flex; flex-direction: column; gap: 6px; color: #683F6D; font-weight: 600; }
+.ideas-admin__form input:not([type=checkbox]), .ideas-admin__form textarea, .ideas-admin__form select { box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1px solid #E5DCE8; border-radius: 9px; font: inherit; }
+.ideas-admin__price { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.ideas-admin__form fieldset { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #E5DCE8; border-radius: 10px; }
+.ideas-admin__category { display: flex; align-items: center; gap: 6px; }
+.ideas-notice { color: #26734D; }
+.ideas-error { color: #B01D6B; }
+.ideas-empty { color: #927E97; }
+@media (max-width: 600px) { .ideas-toolbar { align-items: stretch; flex-direction: column; } .ideas-toolbar > .button { width: 100%; } .ideas-toolbar label { width: 100%; align-items: flex-start; flex-direction: column; } .ideas-toolbar select { width: 100%; } .ideas-admin__price { grid-template-columns: 1fr; } }
+.ideas-add-category { display: flex; gap: 10px; margin-bottom: 15px; }
+.ideas-add-category input { flex: 1; min-width: 0; }
+/* The ideas page sits a little closer to the top without changing other pages. */
+.main--ideas { padding-top: 52px; }
+
+.modal.ideas-product-modal { max-width: 680px; }
+.ideas-product-modal .ideas-admin__form { width: 100%; }
+.ideas-product-modal .ideas-category-picker { padding: 12px; }
+.ideas-product-modal .ideas-admin__actions { justify-content: flex-end; margin-top: 4px; }

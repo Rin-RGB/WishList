@@ -8,6 +8,7 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
   const [title, setTitle] = useState(wish?.title || '')
   const [description, setDescription] = useState(wish?.description || '')
   const [image, setImage] = useState(wish?.image || '')
+  const [imagePreviewFailed, setImagePreviewFailed] = useState(false)
   const [productLink, setProductLink] = useState(wish?.product_link || '')
   const [price, setPrice] = useState(
     wish?.price
@@ -18,14 +19,20 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
     wish?.price?.currency || 'RUB'
   )
 
-  const [items, setItems] = useState(
-    wish?.items?.length
-      ? wish.items.map(item => ({
-          id: item.id,
-          title: item.title
-        }))
-      : [{ title: '' }]
-  )
+  const [items, setItems] = useState(() => {
+    if (!wish?.items?.length) return []
+
+    // Единственный пункт с тем же названием, что и желание, —
+    // техническая запись для бронирования основного желания, а не вариант.
+    if (wish.items.length === 1 && wish.items[0].title === wish.title) {
+      return []
+    }
+
+    return wish.items.map(item => ({
+      id: item.id,
+      title: item.title
+    }))
+  })
 
   const [error, setError] = useState('')
 
@@ -49,7 +56,7 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
   }
 
   function handleRemoveItem(index) {
-    if (items.length <= 1) return
+    if (items.length === 0) return
 
     setItems(currentItems =>
       currentItems.filter((_, itemIndex) => itemIndex !== index)
@@ -98,7 +105,11 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
             amount_minor: Math.round(numericPrice * 100),
             currency: currency.trim().toUpperCase()
           },
-      items: preparedItems
+      // Если варианты не добавлены, создаём один технический пункт
+      // с названием желания: его можно забронировать обычной кнопкой.
+      items: preparedItems.length > 0
+        ? preparedItems
+        : [{ title: trimmedTitle }]
     }
 
     try {
@@ -140,10 +151,27 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
         <input
           type="url"
           value={image}
-          onChange={event => setImage(event.target.value)}
+          onChange={event => {
+            setImage(event.target.value)
+            setImagePreviewFailed(false)
+          }}
           placeholder="https://example.com/image.jpg"
         />
       </label>
+
+      {image.trim() && (
+        <div className="wish-form__image-preview">
+          {imagePreviewFailed ? (
+            <p role="status">Не удалось загрузить изображение. Проверь ссылку.</p>
+          ) : (
+            <img
+              src={image.trim()}
+              alt="Предпросмотр изображения желания"
+              onError={() => setImagePreviewFailed(true)}
+            />
+          )}
+        </div>
+      )}
 
       <label className="wish-form__field">
         Ссылка на товар
@@ -182,10 +210,10 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
       </div>
 
       <div className="wish-form__items">
-        <h3>Варианты желания</h3>
+        <h3>Варианты (необязательно)</h3>
 
         <p>
-          Добавь от 1 до 20 вариантов.
+          Добавь варианты, если есть из чего выбирать. Если вариантов нет, будет использоваться основное название желания.
         </p>
 
         {items.map((item, index) => (
@@ -202,7 +230,7 @@ function WishForm({ wish, onSubmit, onCancel, isSaving }) {
             <Button
               variant="danger"
               onClick={() => handleRemoveItem(index)}
-              disabled={items.length <= 1}
+              disabled={items.length === 0}
             >
               Удалить
             </Button>

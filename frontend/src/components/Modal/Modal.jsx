@@ -1,10 +1,10 @@
 import './Modal.css'
 
-function Modal({ title, children, onClose, type = 'default' }) {
+function Modal({ title, children, onClose, type = 'default', className = '' }) {
   return (
     <div className="modal-overlay" onMouseDown={onClose}>
       <div
-        className="modal"
+        className={`modal ${className}`}
         onMouseDown={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
