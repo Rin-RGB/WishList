@@ -17,3 +17,20 @@ export function cancelWishBooking(wishId, itemIds, shareToken) {
   const query = shareToken ? `?share_token=${encodeURIComponent(shareToken)}` : ''
   return apiRequest(`/wishes/${wishId}/bookings${query}`, { method: 'DELETE', body: JSON.stringify({ item_ids: itemIds }) })
 }
+
+// Пустой объект означает бронирование всех пунктов желания.
+export function bookAllWish(wishId, shareToken) {
+  const query = shareToken ? `?share_token=${encodeURIComponent(shareToken)}` : ''
+  return apiRequest(`/wishes/${wishId}/bookings${query}`, {
+    method: 'POST',
+    body: JSON.stringify({})
+  })
+}
+
+export function cancelAllWishBooking(wishId, shareToken) {
+  const query = shareToken ? `?share_token=${encodeURIComponent(shareToken)}` : ''
+  return apiRequest(`/wishes/${wishId}/bookings${query}`, {
+    method: 'DELETE',
+    body: JSON.stringify({})
+  })
+}

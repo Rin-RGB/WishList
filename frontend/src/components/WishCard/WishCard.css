@@ -95,4 +95,11 @@
 .wish-card__booked {
     color: #777777;
     font-size: 14px;
+    box-shadow: 0 0 0 2px rgba(131, 56, 236, 0.18), 0 8px 24px rgba(60, 35, 70, 0.18);
+
 }
+
+.wish-card--booked {
+    filter: brightness(80%) grayscale(15%);
+}
+\n.wish-card__image--error { display: grid; place-items: center; min-height: 120px; color: #927E97; background: #F8F5FC; font-size: 14px; }\n

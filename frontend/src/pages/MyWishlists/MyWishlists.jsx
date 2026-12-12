@@ -28,7 +28,6 @@ function MyWishlists() {
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [bookingVisibilityMode, setBookingVisibilityMode] = useState('hidden')
 
   const loadWishlists = useCallback(async () => {
     setError('')
@@ -60,7 +59,6 @@ function MyWishlists() {
     setEditingWishlistId(null)
     setTitle('')
     setDescription('')
-    setBookingVisibilityMode('hidden')
     setIsFormOpen(true)
   }
 
@@ -68,7 +66,6 @@ function MyWishlists() {
     setEditingWishlistId(wishlist.id)
     setTitle(wishlist.title)
     setDescription(wishlist.description || '')
-    setBookingVisibilityMode(wishlist.booking_visibility_mode || 'hidden')
     setIsFormOpen(true)
   }
 
@@ -93,13 +90,11 @@ function MyWishlists() {
         await updateWishlist(editingWishlistId, {
           title: trimmedTitle,
           description: trimmedDescription,
-          booking_visibility_mode: bookingVisibilityMode
         })
       } else {
         await createWishlist({
           title: trimmedTitle,
           description: trimmedDescription,
-          booking_visibility_mode: bookingVisibilityMode
         })
       }
 
@@ -142,7 +137,6 @@ function MyWishlists() {
     setEditingWishlistId(null)
     setTitle('')
     setDescription('')
-    setBookingVisibilityMode('hidden')
   }
 
   return (
@@ -208,16 +202,6 @@ function MyWishlists() {
                 />
               </label>
 
-              <label>
-                Видимость бронирования
-                <select
-                  value={bookingVisibilityMode}
-                  onChange={e => setBookingVisibilityMode(e.target.value)}
-                >
-                  <option value="hidden">Скрыто от владельца</option>
-                  <option value="visible">Показывать бронирования</option>
-                </select>
-              </label>
 
               <div className="wishlist-form__actions">
                 <Button

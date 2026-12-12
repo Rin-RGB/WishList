@@ -9,6 +9,8 @@ import WishlistDetails from './pages/WishlistDetails/WishlistDetails'
 import FriendWishlists from './pages/FriendWishlists/FriendWishlists'
 import Friends from './pages/Friends/Friends'
 import Login from './pages/Login/Login'
+import GiftIdeas from './pages/GiftIdeas/GiftIdeas'
+import Notifications from './pages/Notifications/Notifications'
 
 import './styles/global.css'
 
@@ -29,7 +31,8 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/wishlist/:id" element={<WishlistDetails />} />
           <Route path="/friends/:userId/wishlists" element={<ProtectedRoute><FriendWishlists /></ProtectedRoute>} />
-          <Route path="/ideas" element={<Navigate to="/" replace />} />
+          <Route path="/ideas" element={<ProtectedRoute><GiftIdeas /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
           <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
         </Routes>
       </AuthProvider>
