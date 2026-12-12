@@ -7,3 +7,18 @@ bin/
 log/
 *.log
 coverage.out
+# Frontend
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
