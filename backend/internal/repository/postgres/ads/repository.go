@@ -67,6 +67,23 @@ func (r *Repository) Categories(ctx context.Context) ([]core_domain.AdCategory, 
 	return result, rows.Err()
 }
 
+func (r *Repository) CreateCategory(ctx context.Context, title string) (core_domain.AdCategory, error) {
+	var id string
+	var category core_domain.AdCategory
+	err := r.tx.GetExecutor(ctx).QueryRow(ctx, `
+		INSERT INTO ad_categories(title) VALUES ($1)
+		ON CONFLICT (title) DO NOTHING
+		RETURNING id::text, title`, title).Scan(&id, &category.Title)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return core_domain.AdCategory{}, core_domain.ErrCategoryExists
+	}
+	if err != nil {
+		return core_domain.AdCategory{}, err
+	}
+	category.ID = core_domain.ID(id)
+	return category, nil
+}
+
 func (r *Repository) SaveProduct(ctx context.Context, id *core_domain.ID, f core_domain.WishFields, categories []string) (core_domain.ID, error) {
 	exec := r.tx.GetExecutor(ctx)
 	var amount, currency any

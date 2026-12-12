@@ -6,6 +6,7 @@ import (
 )
 
 var ErrAdminRequired = errors.New("administrator required")
+var ErrCategoryExists = errors.New("advertised product category already exists")
 var ErrProductNotFound = errors.New("advertised product not found")
 var ErrNotificationNotFound = errors.New("notification not found")
 

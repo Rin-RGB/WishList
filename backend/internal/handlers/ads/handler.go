@@ -30,6 +30,7 @@ func (h *Handler) Routes() []core_server.Route {
 	return []core_server.Route{
 		{Method: http.MethodGet, Path: "/ads/products", Handler: h.Products},
 		{Method: http.MethodGet, Path: "/ads/categories", Handler: h.Categories},
+		{Method: http.MethodPost, Path: "/ads/categories", Handler: h.CreateCategory, Middlewares: admin},
 		{Method: http.MethodPost, Path: "/ads/products", Handler: h.Create, Middlewares: admin},
 		{Method: http.MethodPut, Path: "/ads/products/{productId}", Handler: h.Replace, Middlewares: admin},
 		{Method: http.MethodDelete, Path: "/ads/products/{productId}", Handler: h.Delete, Middlewares: admin},
@@ -89,6 +90,37 @@ func (h *Handler) Categories(w *core_response.Writer, r *http.Request) {
 		out = append(out, handlers_dto.CategoryResponse{ID: c.ID, Title: c.Title})
 	}
 	w.WriteJSON(200, out)
+}
+
+// @Summary Создать категорию рекламных товаров
+// @Tags ads (1.1)
+// @x-since "1.1"
+// @Description Только для администратора.
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param request body handlers_dto.CreateCategoryRequest true "Название категории"
+// @Success 201 {object} handlers_dto.CategoryResponse
+// @Failure 400 {object} core_response.ErrorResponse
+// @Failure 401 {object} core_response.ErrorResponse
+// @Failure 403 {object} core_response.ErrorResponse
+// @Failure 409 {object} core_response.ErrorResponse "Категория с таким названием уже существует"
+// @Failure 413 {object} core_response.ErrorResponse
+// @Failure 500 {object} core_response.ErrorResponse
+// @Router /ads/categories [post]
+func (h *Handler) CreateCategory(w *core_response.Writer, r *http.Request) {
+	var input handlers_dto.CreateCategoryRequest
+	r.Body = http.MaxBytesReader(w.Unwrap(), r.Body, 64<<10)
+	if err := core_request.DecodeAndValidate(r, &input, h.validator); err != nil {
+		w.WriteError(err)
+		return
+	}
+	category, err := h.service.CreateCategory(r.Context(), input.Title)
+	if err != nil {
+		w.WriteError(err)
+		return
+	}
+	w.WriteJSON(http.StatusCreated, handlers_dto.CategoryResponse{ID: category.ID, Title: category.Title})
 }
 
 // @Summary Создать рекламный товар и присвоить категории

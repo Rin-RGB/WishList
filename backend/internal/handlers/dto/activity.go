@@ -23,6 +23,10 @@ func (r AdProductRequest) Fields() core_domain.WishFields {
 	return f
 }
 
+type CreateCategoryRequest struct {
+	Title string `json:"title" validate:"required"`
+}
+
 type CategoryResponse struct {
 	ID    core_domain.ID `json:"id"`
 	Title string         `json:"title"`

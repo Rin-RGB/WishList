@@ -30,6 +30,14 @@ func (s *Service) Categories(ctx context.Context) ([]core_domain.AdCategory, err
 	return s.repo.Categories(ctx)
 }
 
+func (s *Service) CreateCategory(ctx context.Context, title string) (core_domain.AdCategory, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return core_domain.AdCategory{}, fmt.Errorf("%w: title is required", core_errors.ErrInvalidRequest)
+	}
+	return s.repo.CreateCategory(ctx, title)
+}
+
 var currencyPattern = regexp.MustCompile("^[A-Z]{3}$")
 
 func (s *Service) Save(ctx context.Context, id *core_domain.ID, f core_domain.WishFields, categories []string) (saved core_domain.ID, err error) {
