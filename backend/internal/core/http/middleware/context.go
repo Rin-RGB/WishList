@@ -6,9 +6,9 @@ import (
 	"Wishlist/internal/core/domain"
 )
 
-type currentUserKey struct{}
+type identityKey struct{}
 
-func CurrentUser(ctx context.Context) (core_domain.User, bool) {
-	user, ok := ctx.Value(currentUserKey{}).(core_domain.User)
+func CurrentIdentity(ctx context.Context) (core_domain.Identity, bool) {
+	user, ok := ctx.Value(identityKey{}).(core_domain.Identity)
 	return user, ok
 }

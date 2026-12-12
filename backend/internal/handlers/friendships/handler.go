@@ -46,7 +46,7 @@ func (h *Handler) Routes() []core_server.Route {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /friendships [get]
 func (h *Handler) ListFriendships(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -79,7 +79,7 @@ func (h *Handler) ListFriendships(w *core_response.Writer, r *http.Request) {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /friendships [post]
 func (h *Handler) SendFriendRequest(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -122,7 +122,7 @@ func (h *Handler) SendFriendRequest(w *core_response.Writer, r *http.Request) {
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /friendships/{friendshipId} [patch]
 func (h *Handler) AcceptFriendRequest(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return
@@ -162,7 +162,7 @@ func (h *Handler) AcceptFriendRequest(w *core_response.Writer, r *http.Request) 
 // @Failure 500 {object} core_response.ErrorResponse
 // @Router /friendships/{friendshipId} [delete]
 func (h *Handler) DeleteFriendship(w *core_response.Writer, r *http.Request) {
-	user, ok := core_middleware.CurrentUser(r.Context())
+	user, ok := core_middleware.CurrentIdentity(r.Context())
 	if !ok {
 		w.WriteError(core_errors.ErrNotAuthorized)
 		return

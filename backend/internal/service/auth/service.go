@@ -55,11 +55,11 @@ func (s *Service) Login(ctx context.Context, credentials core_domain.Credentials
 	if credentials.Email == "" || len(credentials.Email) > 254 || credentials.Password == "" || len(credentials.Password) > 72 {
 		return core_domain.AccessToken{}, core_domain.ErrInvalidCredentials
 	}
-	userID, err := s.users.VerifyCredentials(ctx, credentials)
+	identity, err := s.users.VerifyCredentials(ctx, credentials)
 	if err != nil {
 		return core_domain.AccessToken{}, err
 	}
-	return s.tokens.GenerateAccessToken(ctx, userID)
+	return s.tokens.GenerateAccessToken(ctx, identity)
 }
 
 func normalizeEmail(email string) string {

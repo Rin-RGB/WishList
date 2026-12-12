@@ -2,7 +2,6 @@ package core_middleware
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"strings"
 
@@ -12,7 +11,11 @@ import (
 	"Wishlist/internal/core/http/response"
 )
 
-func Auth(verifier accessTokenVerifier, users userGetter) Middleware {
+func Auth(verifier accessTokenVerifier, roles ...core_domain.UserRole) Middleware {
+	allowed := make(map[core_domain.UserRole]bool, len(roles))
+	for _, role := range roles {
+		allowed[role] = true
+	}
 	return func(next http.Handler) http.Handler {
 		return core_handler.HandlerFunc(func(w *core_response.Writer, r *http.Request) {
 			header := strings.Fields(r.Header.Get("Authorization"))
@@ -21,23 +24,17 @@ func Auth(verifier accessTokenVerifier, users userGetter) Middleware {
 				return
 			}
 
-			userID, err := verifier.VerifyAccessToken(header[1])
+			identity, err := verifier.VerifyAccessToken(header[1])
 			if err != nil {
 				w.WriteError(err)
 				return
 			}
 
-			user, err := users.GetUser(r.Context(), userID)
-			if errors.Is(err, core_domain.ErrUserNotFound) {
-				w.WriteError(core_errors.ErrNotAuthorized)
+			if !allowed[identity.Role] {
+				w.WriteError(core_domain.ErrAdminRequired)
 				return
 			}
-			if err != nil {
-				w.WriteError(err)
-				return
-			}
-
-			ctx := context.WithValue(r.Context(), currentUserKey{}, user)
+			ctx := context.WithValue(r.Context(), identityKey{}, identity)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

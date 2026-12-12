@@ -24,6 +24,14 @@ definitions:
     x-enum-varnames:
     - FriendshipApplied
     - FriendshipAccepted
+  core_domain.UserRole:
+    enum:
+    - user
+    - admin
+    type: string
+    x-enum-varnames:
+    - RoleUser
+    - RoleAdmin
   core_response.ErrorResponse:
     properties:
       code:
@@ -31,12 +39,74 @@ definitions:
       message:
         type: string
     type: object
+  handlers_dto.AdProductRequest:
+    properties:
+      categories:
+        items:
+          type: string
+        minItems: 1
+        type: array
+      description:
+        type: string
+      image:
+        type: string
+      price:
+        $ref: '#/definitions/handlers_dto.Money'
+      referral_link:
+        type: string
+      title:
+        type: string
+    required:
+    - categories
+    - referral_link
+    - title
+    type: object
+  handlers_dto.AddProductRequest:
+    properties:
+      wishlist_id:
+        type: string
+    required:
+    - wishlist_id
+    type: object
   handlers_dto.BookingRequest:
     properties:
       item_ids:
         items:
           type: string
         type: array
+    type: object
+  handlers_dto.CategoryResponse:
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+    type: object
+  handlers_dto.CommentRequest:
+    properties:
+      text:
+        maxLength: 4000
+        type: string
+    required:
+    - text
+    type: object
+  handlers_dto.CommentResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      is_owner:
+        type: boolean
+      text:
+        type: string
+    type: object
+  handlers_dto.CreateCategoryRequest:
+    properties:
+      title:
+        type: string
+    required:
+    - title
     type: object
   handlers_dto.CreateFriendshipRequest:
     properties:
@@ -82,6 +152,19 @@ definitions:
     required:
     - title
     type: object
+  handlers_dto.CurrentProfileResponse:
+    properties:
+      birthday:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      nickname:
+        type: string
+      role:
+        $ref: '#/definitions/core_domain.UserRole'
+    type: object
   handlers_dto.FriendshipResponse:
     properties:
       friend_id:
@@ -92,6 +175,15 @@ definitions:
         $ref: '#/definitions/core_domain.FriendshipStatus'
       user_id:
         type: string
+    type: object
+  handlers_dto.InboxResponse:
+    properties:
+      enabled:
+        type: boolean
+      notifications:
+        items:
+          $ref: '#/definitions/handlers_dto.NotificationResponse'
+        type: array
     type: object
   handlers_dto.ItemDraft:
     properties:
@@ -126,6 +218,62 @@ definitions:
       amount_minor:
         type: integer
       currency:
+        type: string
+    type: object
+  handlers_dto.NotificationResponse:
+    properties:
+      birthday_date:
+        type: string
+      birthday_user_id:
+        type: string
+      comment_id:
+        type: string
+      created_at:
+        type: string
+      friendship_id:
+        type: string
+      id:
+        type: string
+      is_read:
+        type: boolean
+      kind:
+        enum:
+        - friend_request
+        - comment
+        - birthday
+        type: string
+      wish_id:
+        type: string
+    type: object
+  handlers_dto.NotificationSettingsRequest:
+    properties:
+      enabled:
+        type: boolean
+    required:
+    - enabled
+    type: object
+  handlers_dto.ProductIDResponse:
+    properties:
+      id:
+        type: string
+    type: object
+  handlers_dto.ProductResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/handlers_dto.CategoryResponse'
+        type: array
+      description:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      price:
+        $ref: '#/definitions/handlers_dto.Money'
+      referral_link:
+        type: string
+      title:
         type: string
     type: object
   handlers_dto.ProfileResponse:
@@ -275,10 +423,295 @@ definitions:
     type: object
 info:
   contact: {}
-  description: Вишлисты, желания, друзья и бронирования.
+  description: Вишлисты, желания, друзья, бронирования, реклама, комментарии и уведомления.
   title: Wishlist API
-  version: "1.0"
+  version: "1.1"
 paths:
+  /ads/categories:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers_dto.CategoryResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      summary: Категории рекламных товаров
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
+    post:
+      consumes:
+      - application/json
+      description: Только для администратора.
+      parameters:
+      - description: Название категории
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.CreateCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.CategoryResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Категория с таким названием уже существует
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать категорию рекламных товаров
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
+  /ads/products:
+    get:
+      parameters:
+      - description: UUID
+        format: uuid
+        in: query
+        name: category_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers_dto.ProductResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      summary: Каталог рекламных товаров
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
+    post:
+      consumes:
+      - application/json
+      description: Только для администратора.
+      parameters:
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.AdProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.ProductIDResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать рекламный товар и присвоить категории
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
+  /ads/products/{productId}:
+    delete:
+      description: Только для администратора.
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: productId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить рекламный товар
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
+    put:
+      consumes:
+      - application/json
+      description: Только для администратора.
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: productId
+        required: true
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.AdProductRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.ProductIDResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Заменить поля и категории рекламного товара
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
+  /ads/products/{productId}/wishes:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: productId
+        required: true
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.AddProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.WishResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Скопировать товар в выбранный собственный вишлист
+      tags:
+      - ads (1.1)
+      x-since: "1.1"
   /friendships:
     get:
       produces:
@@ -484,6 +917,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Есть активная бронь в удаляемом вишлисте
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -500,7 +937,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handlers_dto.ProfileResponse'
+            $ref: '#/definitions/handlers_dto.CurrentProfileResponse'
         "401":
           description: Unauthorized
           schema:
@@ -514,6 +951,103 @@ paths:
       summary: Получить свой профиль
       tags:
       - users
+  /me/notification-settings:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.NotificationSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Включить или отключить новые уведомления
+      tags:
+      - notifications (1.1)
+      x-since: "1.1"
+  /notifications:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers_dto.InboxResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить свои уведомления и состояние настройки
+      tags:
+      - notifications (1.1)
+      x-since: "1.1"
+  /notifications/{notificationId}/read:
+    patch:
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Без тела ответа
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отметить своё уведомление прочитанным
+      tags:
+      - notifications (1.1)
+      x-since: "1.1"
   /register:
     post:
       consumes:
@@ -805,6 +1339,107 @@ paths:
       summary: Забронировать поджелания или всю карточку
       tags:
       - wishes
+  /wishes/{wishId}/comments:
+    get:
+      parameters:
+      - description: Bearer access_token
+        in: header
+        name: Authorization
+        type: string
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishId
+        required: true
+        type: string
+      - description: UUID
+        format: uuid
+        in: query
+        name: share_token
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers_dto.CommentResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      summary: Прочитать обсуждение карточки
+      tags:
+      - comments (1.1)
+      x-since: "1.1"
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: UUID
+        format: uuid
+        in: path
+        name: wishId
+        required: true
+        type: string
+      - description: UUID
+        format: uuid
+        in: query
+        name: share_token
+        type: string
+      - description: Тело запроса
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers_dto.CommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers_dto.CommentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Оставить анонимный комментарий или подписанный ответ владельца
+      tags:
+      - comments (1.1)
+      x-since: "1.1"
   /wishlists:
     get:
       parameters:
@@ -901,6 +1536,10 @@ paths:
             $ref: '#/definitions/core_response.ErrorResponse'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/core_response.ErrorResponse'
+        "409":
+          description: Есть активная бронь в удаляемом вишлисте
           schema:
             $ref: '#/definitions/core_response.ErrorResponse'
         "500":

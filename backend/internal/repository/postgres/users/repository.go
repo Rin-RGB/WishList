@@ -7,6 +7,7 @@ import (
 
 	"Wishlist/internal/core/domain"
 	"Wishlist/internal/repository"
+	"Wishlist/internal/repository/postgres"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -72,28 +73,32 @@ func (r *Repository) GetUserByID(ctx context.Context, userID core_domain.ID) (co
 	}, nil
 }
 
-func (r *Repository) VerifyCredentials(ctx context.Context, credentials core_domain.Credentials) (core_domain.ID, error) {
+func (r *Repository) VerifyCredentials(ctx context.Context, credentials core_domain.Credentials) (core_domain.Identity, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.txManager.GetTimeout())
 	defer cancel()
 
 	const query = `
-		SELECT id::text, password
+		SELECT id::text, password, is_admin
 		FROM users
 		WHERE email = $1
 	`
 	var row userCredentialsRow
 	err := r.txManager.GetExecutor(ctx).QueryRow(ctx, query, credentials.Email).
-		Scan(&row.id, &row.passwordHash)
+		Scan(&row.id, &row.passwordHash, &row.isAdmin)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", core_domain.ErrInvalidCredentials
+		return core_domain.Identity{}, core_domain.ErrInvalidCredentials
 	}
 	if err != nil {
-		return "", fmt.Errorf("select user credentials: %w", err)
+		return core_domain.Identity{}, fmt.Errorf("select user credentials: %w", err)
 	}
 	if err := r.passwordVerifier.VerifyPassword(credentials.Password, row.passwordHash); err != nil {
-		return "", core_domain.ErrInvalidCredentials
+		return core_domain.Identity{}, core_domain.ErrInvalidCredentials
 	}
-	return core_domain.ID(row.id), nil
+	role := core_domain.RoleUser
+	if row.isAdmin {
+		role = core_domain.RoleAdmin
+	}
+	return core_domain.Identity{ID: core_domain.ID(row.id), Role: role}, nil
 }
 
 func (r *Repository) DeleteUser(ctx context.Context, userID core_domain.ID) error {
@@ -103,7 +108,7 @@ func (r *Repository) DeleteUser(ctx context.Context, userID core_domain.ID) erro
 	const query = `DELETE FROM users WHERE id = $1::text::uuid`
 	result, err := r.txManager.GetExecutor(ctx).Exec(ctx, query, string(userID))
 	if err != nil {
-		return fmt.Errorf("delete user: %w", err)
+		return fmt.Errorf("delete user: %w", repository_postgres.MapWishDeletionError(err))
 	}
 	if result.RowsAffected() == 0 {
 		return core_domain.ErrUserNotFound

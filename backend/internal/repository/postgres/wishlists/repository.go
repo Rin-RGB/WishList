@@ -7,6 +7,7 @@ import (
 
 	"Wishlist/internal/core/domain"
 	"Wishlist/internal/repository"
+	"Wishlist/internal/repository/postgres"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -68,7 +69,7 @@ func (r *Repository) Delete(ctx context.Context, ownerID, wishlistID core_domain
 	const query = `DELETE FROM wishlists WHERE user_id=$1::text::uuid AND id=$2::text::uuid`
 	result, err := r.txManager.GetExecutor(ctx).Exec(ctx, query, string(ownerID), string(wishlistID))
 	if err != nil {
-		return fmt.Errorf("delete wishlist: %w", err)
+		return fmt.Errorf("delete wishlist: %w", repository_postgres.MapWishDeletionError(err))
 	}
 	if result.RowsAffected() == 0 {
 		return core_domain.ErrWishlistNotFound
