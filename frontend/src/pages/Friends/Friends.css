@@ -1,0 +1,156 @@
+.friends__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 36px;
+}
+
+.friends__section h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.friends__add-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.friends__add-form input {
+    flex: 1;
+    min-width: 220px;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 1px solid #DDDDDD;
+    border-radius: 10px;
+    font: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.friends__add-form input:focus {
+    border-color: #8338EC;
+}
+
+.friends__hint {
+    margin: 0;
+    color: #888888;
+    font-size: 13px;
+}
+
+.friends__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.friends__card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 14px;
+    background-color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.friends__user {
+    min-width: 0;
+}
+
+.friends__user h3 {
+    margin: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.friends__status {
+    display: block;
+    margin-top: 6px;
+    color: #888888;
+    font-size: 13px;
+}
+
+.friends__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.friends__empty {
+    margin: 0;
+    color: #888888;
+}
+
+.friends__message {
+    padding: 12px 16px;
+    border-radius: 10px;
+}
+
+.friends__message--error {
+    color: #B01D6B;
+    background-color: #FCEAF2;
+}
+
+.friends__message--success {
+    color: #287A4B;
+    background-color: #E8F6ED;
+}
+
+.friends__loading {
+    padding: 24px;
+    text-align: center;
+    color: #888888;
+}
+
+@media (max-width: 600px) {
+    .friends__add-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .friends__add-form input {
+        width: 100%;
+    }
+
+    .friends__card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .friends__actions {
+        width: 100%;
+    }
+}
+
+.friends__my-id {
+    padding: 20px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+.friends__id-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.friends__id-row code {
+    flex: 1;
+    min-width: 220px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #F5F1F8;
+    color: #683F6D;
+    overflow-wrap: anywhere;
+}
+.friends__wishlist-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #8338EC;
+    font-size: 14px;
+    font-weight: 700;
+}

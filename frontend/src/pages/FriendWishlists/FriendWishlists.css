@@ -1,0 +1,3 @@
+.friend-wishlists__back { display:inline-block; margin-bottom:20px; color:#683F6D; font-weight:700; }
+.friend-wishlists__open { display:inline-block; margin-top:12px; color:#8338EC; font-weight:700; }
+.friend-wishlists__empty,.friend-wishlists__message { color:#888; }

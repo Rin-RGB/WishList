@@ -1,0 +1,111 @@
+
+.wishlist-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wishlist-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.wishlist-form input,
+.wishlist-form textarea,
+.wishlist-form select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #DED5E1;
+  border-radius: 10px;
+  font: inherit;
+  outline: none;
+}
+
+.wishlist-form input:focus,
+.wishlist-form textarea:focus,
+.wishlist-form select:focus {
+  border-color: #8338EC;
+}
+
+.wishlist-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.wishlist-form__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.wishlist-form__error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #FFF0F0;
+  color: #D62828;
+}
+
+.wishlist-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wishlist-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  color: #683F6D;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wishlist-form input,
+.wishlist-form textarea,
+.wishlist-form select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px 15px;
+
+  border: 1px solid #E5DCE8;
+  border-radius: 10px;
+  background: #FFFEFF;
+
+  color: #4B3B50;
+  font-family: inherit;
+  font-size: 14px;
+
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wishlist-form input:focus,
+.wishlist-form textarea:focus,
+.wishlist-form select:focus {
+  border-color: #8338EC;
+  box-shadow: 0 0 0 3px rgba(131, 56, 236, 0.1);
+}
+
+.wishlist-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.wishlist-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.wishlist-form__error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #FFF0F0;
+  color: #D62828;
+  font-size: 14px;
+}

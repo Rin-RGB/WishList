@@ -1,0 +1,53 @@
+.main {
+  min-height: calc(100vh - 78px);
+  padding: 60px 24px;
+}
+
+.main__container {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.main__heading {
+  margin-bottom: 36px;
+}
+
+.main__heading h1 {
+  margin: 0 0 12px;
+  font-size: 36px;
+  font-weight: 800;
+  color: #683F6D;
+}
+
+.main__heading p {
+  margin: 0;
+  font-size: 17px;
+  color: #927E97;
+}
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 700px) {
+  .wishlist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.main__container > .button {
+  margin-bottom: 28px;
+}
+
+.wishlist-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wishlist-create {
+  margin-bottom: 28px;
+}
