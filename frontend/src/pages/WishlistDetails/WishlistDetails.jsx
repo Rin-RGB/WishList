@@ -264,7 +264,7 @@ function WishlistDetails() {
               className={shareCopied ? 'is-copied' : ''}
               onClick={handleCopyShareLink}
             >
-              {shareCopied ? 'Ссылка скопирована ✓' : 'Скопировать ссылку'}
+              {shareCopied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
             </button>
             {shareCopyError && <span className="wishlist-details__share-error" role="alert">{shareCopyError}</span>}
             {shareCopied && <span className="wishlist-details__share-success" role="status">Теперь можно отправить её друзьям.</span>}
